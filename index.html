@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Playbook Master</title>
+    <style>
+        /* Fuente Inter */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+
+        body {
+            background-color: #ffffff; /* Blanco Puro */
+            color: #1a1a1a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            transition: background-color 0.3s, color 0.3s;
+            padding: 20px;
+        }
+
+        /* --- CARD --- */
+        .calc-card {
+            width: 450px;
+            background-color: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 20px 70px rgba(0,0,0,0.08); /* Sombra elegante */
+            border: 1px solid #f0f0f0;
+            display: flex;
+            flex-direction: column;
+            padding: 32px;
+            gap: 18px;
+            transition: all 0.3s ease;
+        }
+
+        /* HEADER */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #f5f5f5;
+        }
+        .header-title h2 { font-size: 0.7rem; color: #999; text-transform: uppercase; letter-spacing: 2px; font-weight: 600; margin-bottom: 2px;}
+        .header-title strong { display: block; font-weight: 800; font-size: 1.3rem; letter-spacing: -0.5px; color: #111; }
+
+        .theme-btn {
+            background: none; border: none; cursor: pointer; font-size: 1.2rem;
+            opacity: 0.4; transition: opacity 0.2s;
+        }
+        .theme-btn:hover { opacity: 1; }
+
+        /* LABELS */
+        .section-label {
+            font-size: 0.7rem; color: #aaa; text-transform: uppercase;
+            font-weight: 700; letter-spacing: 0.6px; margin-bottom: 6px; margin-top: 5px;
+        }
+
+        /* INPUTS */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .input-group { display: flex; flex-direction: column; }
+        
+        .input-group label {
+            font-size: 0.7rem; font-weight: 600; color: #666; margin-bottom: 5px;
+        }
+
+        select, input {
+            width: 100%; padding: 11px;
+            border: 1px solid #e0e0e0; border-radius: 12px;
+            font-size: 0.9rem; background-color: #fafafa;
+            color: #333; outline: none; transition: all 0.2s;
+            font-weight: 500;
+        }
+        select:focus, input:focus {
+            border-color: #000; background-color: #fff; box-shadow: 0 0 0 4px rgba(0,0,0,0.03);
+        }
+
+        /* SETTINGS BOX */
+        .settings-box {
+            background-color: #f8f9fa;
+            border-radius: 14px;
+            padding: 14px;
+            border: 1px dashed #dce0e5;
+        }
+
+        /* SESSION TOGGLE */
+        .session-toggle-container {
+            background-color: #f0f0f0;
+            border-radius: 12px;
+            padding: 4px;
+            display: flex;
+            position: relative;
+            cursor: pointer;
+            height: 40px; 
+        }
+        .session-option {
+            flex: 1; display: flex; align-items: center; justify-content: center;
+            font-size: 0.75rem; font-weight: 700; z-index: 2;
+            transition: color 0.3s; color: #999;
+        }
+        .session-option.active { color: #111; }
+        
+        .session-pill {
+            position: absolute; top: 4px; left: 4px; bottom: 4px; width: calc(50% - 4px);
+            background-color: #fff; border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: transform 0.3s cubic-bezier(0.4, 0.0, 0.2, 1);
+            z-index: 1;
+        }
+        .session-toggle-container[data-selected="asia"] .session-pill { transform: translateX(100%); }
+
+        /* STAGE BOX */
+        .stage-box {
+            padding: 16px; border-radius: 16px;
+            background-color: #fcfcfc; border: 1px solid #eee;
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 5px; position: relative; overflow: hidden;
+        }
+        .stage-box::before {
+            content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px;
+            background-color: #ccc;
+        }
+        .stage-info { display: flex; flex-direction: column; margin-left: 12px;}
+        .stage-name { font-weight: 700; font-size: 0.9rem; margin-bottom: 3px; color: #222; }
+        .stage-pct { font-size: 0.75rem; color: #777; font-weight: 500; }
+        
+        .risk-badge {
+            background: #111; color: #fff;
+            padding: 6px 12px; border-radius: 8px;
+            font-weight: 700; font-size: 0.95rem;
+        }
+
+        /* BUTTON */
+        .btn-calc {
+            width: 100%; background-color: #111; color: white;
+            border: none; padding: 16px; border-radius: 14px;
+            cursor: pointer; font-size: 0.95rem; font-weight: 700;
+            margin-top: 8px; transition: transform 0.1s, box-shadow 0.2s;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+        .btn-calc:hover { transform: translateY(-1px); box-shadow: 0 8px 25px rgba(0,0,0,0.2); }
+        .btn-calc:active { transform: scale(0.98); }
+
+        /* RESULTS */
+        .results-box {
+            background-color: #f9f9f9; border-radius: 16px;
+            padding: 20px; display: grid; grid-template-columns: 1fr 1fr;
+            gap: 20px; border: 1px solid #eee; text-align: center;
+        }
+        .res-item { display: flex; flex-direction: column; align-items: center; }
+        .res-item:first-child { border-right: 1px solid #e5e5e5; }
+        .res-label { font-size: 0.65rem; color: #999; text-transform: uppercase; font-weight: 700; margin-bottom: 6px; }
+        .res-val { font-size: 1.5rem; font-weight: 800; color: #111; line-height: 1.1;}
+        .res-sub { font-size: 0.7rem; color: #aaa; font-weight: 500; margin-top: 2px;}
+
+        /* PSYCH ALERT */
+        .psych-alert {
+            font-size: 0.75rem; color: #c0392b; background: #fff5f5;
+            padding: 10px; border-radius: 10px; text-align: center;
+            font-weight: 600; display: none; border: 1px solid #fadbd8;
+        }
+
+        /* STATUS COLORS */
+        .status-profit::before { background-color: #00b894; }
+        .status-profit { background-color: #f0fdf9; border-color: #d1fae5; }
+        .status-profit .stage-name { color: #008a6e; }
+
+        .status-drawdown::before { background-color: #ff4757; }
+        .status-drawdown { background-color: #fff5f5; border-color: #ffe0e0; }
+        .status-drawdown .stage-name { color: #d63031; }
+
+        .status-warning::before { background-color: #ffa502; }
+        .status-warning { background-color: #fffbf0; border-color: #ffeebb; }
+        .status-warning .stage-name { color: #d35400; }
+
+        .status-neutral::before { background-color: #3742fa; }
+        .status-neutral { background-color: #f7f9ff; border-color: #e0e7ff; }
+        .status-neutral .stage-name { color: #3742fa; }
+
+        /* DARK MODE */
+        body.dark-mode { background-color: #111111; color: #ffffff; }
+        .dark-mode .calc-card { background-color: #1a1a1a; border-color: #333; box-shadow: 0 20px 80px rgba(0,0,0,0.6); }
+        .dark-mode .header { border-bottom-color: #333; }
+        .dark-mode .header-title strong { color: #fff; }
+        .dark-mode .input-group label { color: #888; }
+        .dark-mode .section-label { color: #666; }
+        .dark-mode .settings-box { background-color: #252525; border-color: #444; }
+        
+        .dark-mode select, .dark-mode input { background-color: #2a2a2a; border-color: #333; color: #eee; }
+        .dark-mode select:focus, .dark-mode input:focus { border-color: #777; background-color: #333; }
+        
+        .dark-mode .session-toggle-container { background-color: #252525; }
+        .dark-mode .session-pill { background-color: #444; }
+        .dark-mode .session-option { color: #666; }
+        .dark-mode .session-option.active { color: #fff; }
+
+        .dark-mode .stage-box { background-color: #222; border-color: #333; }
+        .dark-mode .stage-pct { color: #999; }
+        .dark-mode .stage-name { color: #eee; }
+        
+        .dark-mode .results-box { background-color: #222; border-color: #333; }
+        .dark-mode .res-item:first-child { border-right-color: #333; }
+        .dark-mode .res-val { color: #fff; }
+        
+        .dark-mode .btn-calc { background-color: #fff; color: #000; box-shadow: 0 5px 20px rgba(255,255,255,0.1); }
+        .dark-mode .risk-badge { background: #fff; color: #000; }
+        .dark-mode .psych-alert { background: #350b0b; border-color: #551818; color: #ff7675; }
+        
+        .dark-mode .status-profit { background-color: rgba(0, 184, 148, 0.1); border-color: rgba(0, 184, 148, 0.3); }
+        .dark-mode .status-drawdown { background-color: rgba(255, 71, 87, 0.1); border-color: rgba(255, 71, 87, 0.3); }
+        .dark-mode .status-warning { background-color: rgba(255, 165, 2, 0.1); border-color: rgba(255, 165, 2, 0.3); }
+        .dark-mode .status-neutral { background-color: rgba(55, 66, 250, 0.1); border-color: rgba(55, 66, 250, 0.3); }
+        .dark-mode .status-profit .stage-name { color: #00b894; }
+        .dark-mode .status-drawdown .stage-name { color: #ff6b81; }
+        .dark-mode .status-warning .stage-name { color: #ffa502; }
+        .dark-mode .status-neutral .stage-name { color: #5352ed; }
+    </style>
+</head>
+<body>
+
+    <div class="calc-card">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-title">
+                <h2>Calculadora</h2>
+                <strong>PLAYBOOK MASTER</strong>
+            </div>
+            <button class="theme-btn" onclick="toggleTheme()">🌗</button>
+        </div>
+
+        <!-- 1. Configuración de Cuenta -->
+        <div class="section-label">Configuración de Cuenta</div>
+        <div class="settings-box">
+            <div class="grid-2">
+                <div class="input-group">
+                    <label>Max Drawdown (%)</label>
+                    <input type="number" id="maxDD" value="10" placeholder="Ej. 10 (Fondeo), 100 (Real)" oninput="updateLogic()">
+                </div>
+                <div class="input-group">
+                    <label>Riesgo Base (%)</label>
+                    <input type="number" id="baseRisk" value="1.0" step="0.1" placeholder="Ej. 1.0, 0.5" oninput="updateLogic()">
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Estado Actual -->
+        <div class="section-label" style="margin-top: 15px;">Estado Actual</div>
+        <div class="grid-2">
+            <div class="input-group">
+                <label>Inicial</label>
+                <input type="number" id="initBalance" value="10000" oninput="updateLogic()">
+            </div>
+            <div class="input-group">
+                <label>Actual</label>
+                <input type="number" id="currBalance" value="10000" oninput="updateLogic()">
+            </div>
+        </div>
+
+        <!-- Display de Etapa -->
+        <div id="stageBox" class="stage-box status-neutral">
+            <div class="stage-info">
+                <span class="stage-name" id="stageName">Etapa 1 Profit</span>
+                <span class="stage-pct" id="stagePct">0.00%</span>
+            </div>
+            <div class="risk-badge" id="riskDisplay">1.0%</div>
+        </div>
+        <div id="psychAlert" class="psych-alert">🧠 Si te sientes mal, no Operes o baja un 75% del Riesgo</div>
+
+        <!-- 3. Configuración Trade -->
+        <div class="section-label">Configuración del Trade</div>
+        
+        <div class="grid-2">
+            <div class="input-group">
+                <label>Sesión</label>
+                <div class="session-toggle-container" id="sessionToggle" data-selected="ny" onclick="toggleSession()">
+                    <div class="session-pill"></div>
+                    <div class="session-option active" id="opt-ny">NY</div>
+                    <div class="session-option" id="opt-asia">Asia</div>
+                </div>
+            </div>
+            <div class="input-group">
+                <label>Condición Especial</label>
+                <select id="condition" onchange="updateLogic()">
+                    <option value="auto">Auto</option>
+                    <option value="dd_week3">DD Sem 3</option>
+                    <option value="profit_dd">Profit DD</option>
+                    <option value="bad_mood">Inestabilidad</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="grid-2" style="margin-top: 10px;">
+            <div class="input-group">
+                <label>Categoría</label>
+                <select id="category" onchange="updateLogic()">
+                    <option value="A+">A+ (Ideal)</option>
+                    <option value="A">A (Alta)</option>
+                    <option value="B+">B+ (Buena)</option>
+                    <option value="B">B (Std)</option>
+                    <option value="C">C (Baja)</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>Activo</label>
+                <select id="asset">
+                    <optgroup label="Forex - Majors">
+                        <option value="fx">EURUSD</option>
+                        <option value="fx">GBPUSD</option>
+                        <option value="fx">AUDUSD</option>
+                        <option value="fx">NZDUSD</option>
+                        <option value="fx">USDCAD</option>
+                        <option value="fx">USDCHF</option>
+                    </optgroup>
+                    <optgroup label="Forex - Crosses & Minors">
+                        <option value="fx">EURGBP</option>
+                        <option value="fx">EURAUD</option>
+                        <option value="fx">EURCAD</option>
+                        <option value="fx">EURCHF</option>
+                        <option value="fx">EURNZD</option>
+                        <option value="fx">GBPAUD</option>
+                        <option value="fx">GBPCAD</option>
+                        <option value="fx">GBPCHF</option>
+                        <option value="fx">GBPNZD</option>
+                        <option value="fx">AUDCAD</option>
+                        <option value="fx">AUDCHF</option>
+                        <option value="fx">AUDNZD</option>
+                        <option value="fx">CADCHF</option>
+                        <option value="fx">NZDCAD</option>
+                        <option value="fx">NZDCHF</option>
+                    </optgroup>
+                    <optgroup label="Forex - JPY Pairs">
+                        <option value="jpy">USDJPY</option>
+                        <option value="jpy">EURJPY</option>
+                        <option value="jpy">GBPJPY</option>
+                        <option value="jpy">AUDJPY</option>
+                        <option value="jpy">CADJPY</option>
+                        <option value="jpy">NZDJPY</option>
+                        <option value="jpy">CHFJPY</option>
+                    </optgroup>
+                    <optgroup label="Metales">
+                        <option value="gold">XAUUSD (Oro)</option>
+                        <option value="silver">XAGUSD (Plata)</option>
+                        <option value="fx">XPTUSD (Platino)</option>
+                        <option value="fx">XPDUSD (Paladio)</option>
+                    </optgroup>
+                    <optgroup label="Índices (Futures/CFD)">
+                        <option value="idx">US30 (Dow Jones)</option>
+                        <option value="idx">NAS100 (Nasdaq)</option>
+                        <option value="idx">SPX500 (S&P 500)</option>
+                        <option value="idx">US2000 (Russell)</option>
+                        <option value="idx">GER40 (DAX)</option>
+                        <option value="idx">UK100 (FTSE)</option>
+                        <option value="idx">FRA40 (CAC)</option>
+                        <option value="idx">EU50 (EuroStoxx)</option>
+                        <option value="idx">JP225 (Nikkei)</option>
+                        <option value="idx">HK50 (Hang Seng)</option>
+                    </optgroup>
+                    <optgroup label="Energía (Futures/CFD)">
+                        <option value="oil">USOIL (WTI Crude)</option>
+                        <option value="oil">UKOIL (Brent Crude)</option>
+                        <option value="oil">NGAS (Natural Gas)</option>
+                    </optgroup>
+                    <optgroup label="Criptomonedas">
+                        <option value="crypto">BTCUSD (Bitcoin)</option>
+                        <option value="crypto">ETHUSD (Ethereum)</option>
+                        <option value="crypto">SOLUSD (Solana)</option>
+                        <option value="crypto">BNBUSD (Binance)</option>
+                        <option value="crypto">XRPUSD (Ripple)</option>
+                        <option value="crypto">ADAUSD (Cardano)</option>
+                        <option value="crypto">DOGEUSD (Dogecoin)</option>
+                        <option value="crypto">LTCUSD (Litecoin)</option>
+                        <option value="crypto">DOTUSD (Polkadot)</option>
+                        <option value="crypto">LINKUSD (Chainlink)</option>
+                    </optgroup>
+                </select>
+            </div>
+        </div>
+
+        <div class="input-group" style="margin-top: 10px;">
+            <label>Stop Loss</label>
+            <input type="number" id="stoploss" placeholder="Pips (Forex) / Puntos (Indices/Oro)">
+        </div>
+
+        <button class="btn-calc" onclick="calculate()">CALCULAR POSICIÓN</button>
+
+        <div class="results-box">
+            <div class="res-item">
+                <div class="res-label">Riesgo Total</div>
+                <div class="res-val" id="resMoney">$0</div>
+                <div class="res-sub">USD</div>
+            </div>
+            <div class="res-item">
+                <div class="res-label">Tamaño Posición</div>
+                <div class="res-val" id="resLots">0.00</div>
+                <div class="res-sub">Lotes / Contratos</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variables Globales
+        let currentSession = 'ny';
+        let calculatedRiskPercent = 0;
+
+        function toggleSession() {
+            const container = document.getElementById('sessionToggle');
+            const optNy = document.getElementById('opt-ny');
+            const optAsia = document.getElementById('opt-asia');
+            
+            if (currentSession === 'ny') {
+                currentSession = 'asia';
+                container.setAttribute('data-selected', 'asia');
+                optNy.classList.remove('active');
+                optAsia.classList.add('active');
+            } else {
+                currentSession = 'ny';
+                container.setAttribute('data-selected', 'ny');
+                optAsia.classList.remove('active');
+                optNy.classList.add('active');
+            }
+            updateLogic();
+        }
+
+        function updateLogic() {
+            // 1. Obtener Configuración de Cuenta
+            const maxDD = parseFloat(document.getElementById('maxDD').value) || 10; 
+            const baseRisk = parseFloat(document.getElementById('baseRisk').value) || 1.0;
+
+            // Escalar umbrales según el MaxDD (Usando 10% como referencia base)
+            const scaleFactor = maxDD / 10; 
+
+            // Definir Umbrales Dinámicos
+            const THRESHOLD_PROFIT_3 = 10 * scaleFactor;
+            const THRESHOLD_PROFIT_2 = 5 * scaleFactor;
+            
+            const THRESHOLD_DD_2 = -5.5 * scaleFactor;
+            const THRESHOLD_DD_CRIT = -6.5 * scaleFactor;
+            const THRESHOLD_DD_STOP = -6.9 * scaleFactor;
+
+            // Definir Riesgos Dinámicos (Basados en Base Risk)
+            const buildMap = (multiplier) => ({
+                "A+": (baseRisk * 1.5 * multiplier).toFixed(2),
+                "A":  (baseRisk * 1.0 * multiplier).toFixed(2),
+                "B+": (baseRisk * 0.8 * multiplier).toFixed(2),
+                "B":  (baseRisk * 0.5 * multiplier).toFixed(2),
+                "C":  0
+            });
+
+            // Mapas de Riesgo
+            const RISK_NORMAL = buildMap(1.0);
+            const RISK_PROFIT_3 = buildMap(1.33); // A+ sube un 33% más aprox
+            const RISK_HALF = buildMap(0.5);
+            const RISK_REDUCED_60 = buildMap(0.4); // 40% del riesgo normal
+            const RISK_MINIMAL = { "A+": (baseRisk * 0.25).toFixed(2), "A": 0, "B+": 0, "B": 0, "C": 0 };
+
+            // 2. Calcular Estado Actual
+            const initBal = parseFloat(document.getElementById('initBalance').value) || 0;
+            const currBal = parseFloat(document.getElementById('currBalance').value) || 0;
+            const condition = document.getElementById('condition').value;
+            const category = document.getElementById('category').value;
+
+            let percent = 0;
+            if (initBal > 0) percent = ((currBal - initBal) / initBal) * 100;
+
+            let stageName = "Etapa 1";
+            let cssClass = "status-neutral";
+            let selectedRiskMap = RISK_NORMAL;
+            let showPsych = false;
+
+            // Prioridades Manuales
+            if (condition === "bad_mood") {
+                stageName = "🧠 Psicología: -75%";
+                cssClass = "status-warning";
+                selectedRiskMap = buildMap(0.25);
+                showPsych = true;
+            } 
+            else if (condition === "dd_week3" || condition === "profit_dd") {
+                stageName = condition === "profit_dd" ? "📉 Profit Retroceso" : "📅 DD Sem 3";
+                cssClass = "status-warning";
+                selectedRiskMap = RISK_HALF;
+            }
+            else {
+                // Lógica Automática
+                if (percent > THRESHOLD_PROFIT_3) {
+                    stageName = "🚀 Profit Etapa 3";
+                    cssClass = "status-profit";
+                    selectedRiskMap = RISK_PROFIT_3;
+                } 
+                else if (percent >= 0) {
+                    stageName = percent >= THRESHOLD_PROFIT_2 ? "📈 Profit Etapa 2" : "🔹 Profit Etapa 1";
+                    cssClass = percent >= THRESHOLD_PROFIT_2 ? "status-profit" : "status-neutral";
+                    selectedRiskMap = RISK_NORMAL;
+                }
+                else { // Drawdown
+                    if (percent >= THRESHOLD_DD_2) {
+                        stageName = "🔻 Drawdown Etapa 1";
+                        cssClass = "status-neutral";
+                        selectedRiskMap = RISK_NORMAL;
+                    }
+                    else if (percent >= THRESHOLD_DD_CRIT) {
+                        stageName = "⚠️ DD Etapa 2";
+                        cssClass = "status-warning";
+                        selectedRiskMap = RISK_HALF;
+                    }
+                    else if (percent >= THRESHOLD_DD_STOP) {
+                        stageName = "🚨 DD Etapa 2 Crítica";
+                        cssClass = "status-drawdown";
+                        selectedRiskMap = RISK_REDUCED_60;
+                    }
+                    else {
+                        stageName = "🛑 DD Etapa 3 / Stop";
+                        cssClass = "status-drawdown";
+                        selectedRiskMap = RISK_MINIMAL;
+                        showPsych = true;
+                    }
+                }
+            }
+
+            // Aplicar Sesión
+            let finalRisk = parseFloat(selectedRiskMap[category]);
+            if (currentSession === 'asia') {
+                finalRisk = finalRisk * 0.5;
+                if (condition === 'auto' && !showPsych) stageName += " (Asia)";
+            }
+
+            calculatedRiskPercent = finalRisk;
+
+            // Actualizar UI
+            document.getElementById('stageName').innerText = stageName;
+            document.getElementById('stagePct').innerText = (percent > 0 ? "+" : "") + percent.toFixed(2) + "%";
+            document.getElementById('riskDisplay').innerText = finalRisk.toFixed(2) + "%";
+            
+            const box = document.getElementById('stageBox');
+            box.className = `stage-box ${cssClass}`;
+            
+            const psychAlert = document.getElementById('psychAlert');
+            psychAlert.style.display = showPsych ? 'block' : 'none';
+        }
+
+        function calculate() {
+            const currBal = parseFloat(document.getElementById('currBalance').value);
+            const sl = parseFloat(document.getElementById('stoploss').value);
+            const type = document.getElementById('asset').value;
+
+            if (!currBal || !sl) return;
+
+            const riskAmount = currBal * (calculatedRiskPercent / 100);
+            
+            // Multiplicador Pip/Punto Simplificado
+            let pipValueMultiplier = 10;
+            
+            if (type === 'jpy') pipValueMultiplier = 6.85; 
+            if (type === 'idx') pipValueMultiplier = 1; 
+            if (type === 'crypto') pipValueMultiplier = 1; 
+            if (type === 'gold') pipValueMultiplier = 10; // 10 pips ($1 mov) = $10 ganancia por lote
+            if (type === 'silver') pipValueMultiplier = 50; 
+            if (type === 'oil') pipValueMultiplier = 10; // 10 pips (10 centavos) = $10 por lote (100 barriles)
+
+            let lots = riskAmount / (sl * pipValueMultiplier);
+
+            document.getElementById('resMoney').innerText = "$" + riskAmount.toFixed(0);
+            document.getElementById('resLots').innerText = lots.toFixed(2);
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle('dark-mode');
+        }
+
+        // Init
+        setTimeout(updateLogic, 100);
+    </script>
+</body>
+</html>
